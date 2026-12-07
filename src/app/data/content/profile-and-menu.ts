@@ -16,6 +16,7 @@ export const PROFILE: Profile = {
 
 /** Capítulos do menu, na ordem do site. As âncoras são os ids das seções. */
 export const CHAPTERS: readonly Chapter[] = [
+  { label: 'Contribuições', anchor: 'contribuicoes' },
   { label: 'Sobre mim', anchor: 'quem-sou' },
   { label: 'Ferramentas', anchor: 'alforje' },
   { label: 'Projetos', anchor: 'trilhos' },

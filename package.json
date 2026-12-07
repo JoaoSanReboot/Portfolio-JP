@@ -5,7 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "contributions": "node --env-file=.env scripts/github-contributions.mjs && prettier --write src/app/data/content/contributions-activity.ts"
   },
   "private": true,
   "packageManager": "npm@11.17.0",

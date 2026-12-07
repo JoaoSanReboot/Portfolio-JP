@@ -1,16 +1,69 @@
 <!-- As camadas SVG vão de x=-1440 a 2880 para cobrir telas largas -->
 <svg class="fr-svg fr-back" role="img" aria-label="Paisagem do Velho Oeste ao entardecer">
-  <!-- Sol com as faixas recortadas embaixo. O grupo de fora muda no mobile; #sun recebe a paralaxe. -->
+  <!--
+    Céu do pôr do sol, em duas camadas que acendem conforme a página rola (--dusk e --night): primeiro o entardecer
+    (areia → ocre → mesa → ferrugem no horizonte) e depois a noite, que desce do alto e deixa só o brilho no
+    horizonte, até emendar no céu do capítulo seguinte. Cobrem o céu acima do palco também (y negativo).
+  -->
+  <defs>
+    <linearGradient id="fr-dusk-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="650">
+      <stop offset="0" style="stop-color: var(--c-sand)" />
+      <stop
+        offset="0.45"
+        style="stop-color: color-mix(in srgb, var(--c-ochre) 55%, var(--c-sand))"
+      />
+      <stop offset="0.75" style="stop-color: var(--c-mesa)" />
+      <stop offset="1" style="stop-color: color-mix(in srgb, var(--c-rust) 80%, var(--c-mesa))" />
+    </linearGradient>
+    <linearGradient id="fr-night-sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="650">
+      <stop offset="0" style="stop-color: var(--c-night)" />
+      <stop
+        offset="0.5"
+        style="
+          stop-color: color-mix(in srgb, var(--c-rust) 20%, var(--c-night));
+          stop-opacity: 0.95;
+        "
+      />
+      <stop
+        offset="0.85"
+        style="stop-color: color-mix(in srgb, var(--c-rust) 50%, var(--c-night)); stop-opacity: 0.5"
+      />
+      <stop offset="1" style="stop-color: var(--c-rust); stop-opacity: 0" />
+    </linearGradient>
+  </defs>
+  <rect
+    class="fr-sky-dusk"
+    x="-1440"
+    y="-2000"
+    width="4320"
+    height="2700"
+    fill="url(#fr-dusk-sky)"
+  />
+  <rect
+    class="fr-sky-night"
+    x="-1440"
+    y="-2000"
+    width="4320"
+    height="2700"
+    fill="url(#fr-night-sky)"
+  />
+
+  <!--
+    Sol com as faixas recortadas embaixo. O grupo de fora muda no mobile; #sinking desce com o pôr do sol
+    (atrás das montanhas, que vêm depois); #sun recebe a paralaxe.
+  -->
   <g [attr.transform]="sunTransform()">
-    <g #sun class="a a-sun">
-      <mask id="fr-sunmask">
-        <rect x="-300" y="-300" width="600" height="600" fill="#fff" />
-        <rect x="-300" y="80" width="600" height="4" fill="#000" />
-        <rect x="-300" y="118" width="600" height="7" fill="#000" />
-        <rect x="-300" y="154" width="600" height="10" fill="#000" />
-        <rect x="-300" y="188" width="600" height="14" fill="#000" />
-      </mask>
-      <circle class="fr-sun-disc" r="236" mask="url(#fr-sunmask)" />
+    <g #sinking>
+      <g #sun class="a a-sun">
+        <mask id="fr-sunmask">
+          <rect x="-300" y="-300" width="600" height="600" fill="#fff" />
+          <rect x="-300" y="80" width="600" height="4" fill="#000" />
+          <rect x="-300" y="118" width="600" height="7" fill="#000" />
+          <rect x="-300" y="154" width="600" height="10" fill="#000" />
+          <rect x="-300" y="188" width="600" height="14" fill="#000" />
+        </mask>
+        <circle class="fr-sun-disc" r="236" mask="url(#fr-sunmask)" />
+      </g>
     </g>
   </g>
 

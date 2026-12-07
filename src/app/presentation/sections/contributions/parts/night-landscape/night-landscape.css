@@ -1,0 +1,429 @@
+/*
+ * Horizonte noturno (app-night-landscape). Ocupa a largura toda da seção, por cima da margem lateral.
+ * As cores são as da noite (.fr-night); o cacto, os cavalos e o acampamento são silhuetas da cor do chão,
+ * recortadas contra as mesas; a fogueira é a única luz, e os ossos, a água e o feno pegam a luz da lua. O fogo, as faíscas e a fumaça usam as animações de
+ * styles/campfire-animations.css.
+ */
+/* Fica sempre no pé da banda: se ela for mais alta que o conteúdo, o espaço que sobra vai para o céu */
+.fr-contrib-land {
+  display: block;
+  height: 240px;
+  margin: auto calc(-1 * var(--pad)) 0;
+}
+.fr-contrib-land svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* x=0 das cordilheiras no meio da tela, e o do acampamento na borda direita */
+.fr-contrib-land .world,
+.fr-contrib-land .right {
+  transform-box: view-box;
+}
+.fr-contrib-land .world {
+  transform: translateX(50%);
+}
+.fr-contrib-land .right {
+  transform: translateX(100%);
+}
+
+/* ---------- Cordilheiras e cacto ---------- */
+
+.fr-contrib-land .far {
+  fill: var(--c-sand);
+}
+.fr-contrib-land .mid {
+  fill: var(--c-mesa);
+}
+.fr-contrib-land .ground,
+.fr-contrib-land .cactus {
+  fill: var(--c-ground);
+}
+
+/* ---------- Ossada: clara sob a lua, com os olhos vazados ---------- */
+
+.fr-contrib-land .bones {
+  fill: var(--c-on-ground-muted);
+}
+.fr-contrib-land .bones .socket {
+  fill: var(--c-ground);
+}
+.fr-contrib-land .bones .horn,
+.fr-contrib-land .bones .bone {
+  fill: none;
+  stroke: var(--c-on-ground-muted);
+  stroke-linecap: round;
+}
+.fr-contrib-land .bones .horn {
+  stroke-width: 2;
+}
+.fr-contrib-land .bones .bone {
+  stroke-width: 2.6;
+}
+
+/* ---------- Tronco de amarrar, corda e cocho ---------- */
+
+/* Madeira: o tronco na cor do chão; o cocho um pouco mais claro, para não sumir no chão */
+.fr-contrib-land .hitch {
+  fill: var(--c-ground);
+}
+.fr-contrib-land .trough {
+  fill: color-mix(in oklab, var(--c-sand) 60%, var(--c-ground));
+}
+.fr-contrib-land .rope,
+.fr-contrib-land .trough-legs {
+  fill: none;
+  stroke: var(--c-ground);
+  stroke-linecap: round;
+}
+.fr-contrib-land .rope {
+  stroke-width: 0.8;
+}
+.fr-contrib-land .trough-legs {
+  stroke-width: 2;
+}
+.fr-contrib-land .water {
+  fill: var(--c-on-ground-muted);
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- Cavalos: silhuetas paradas; o rabo abana e um deles bebe ---------- */
+
+.fr-contrib-land .horse {
+  fill: var(--c-ground);
+}
+.fr-contrib-land .horse .legs {
+  fill: none;
+  stroke: var(--c-ground);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+/* A cabeça gira no pé do pescoço e o rabo na base (fill-box: a origem é dada em % da própria parte) */
+.fr-contrib-land .horse .head,
+.fr-contrib-land .horse .tail {
+  transform-box: fill-box;
+}
+.fr-contrib-land .horse .head {
+  transform-origin: 0% 100%;
+}
+.fr-contrib-land .horse .tail {
+  transform-origin: 100% 0%;
+}
+
+/* ---------- Barraca: lona escura, com a frente iluminada pelo fogo ---------- */
+
+.fr-contrib-land .tent-front {
+  fill: color-mix(in oklab, var(--c-sand) 60%, var(--c-ground));
+}
+.fr-contrib-land .tent-side,
+.fr-contrib-land .door {
+  fill: var(--c-ground);
+}
+.fr-contrib-land .tent .lit {
+  fill: var(--c-ochre);
+  opacity: 0.12;
+}
+.fr-contrib-land .tent .pole {
+  fill: none;
+  stroke: var(--c-ground);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* ---------- Rolo de feno: palha seca, clara sob a lua ---------- */
+
+/* Anda pela largura toda: a % do translate é a largura do desenho (view-box). --turns é quantas voltas ele dá
+   na travessia, para rolar sem escorregar (a largura dividida pela volta dele, ~80px); muda com a tela. */
+.fr-contrib-land .tumbleweed {
+  --turns: 18;
+
+  transform-box: view-box;
+  translate: -40px 0;
+}
+.fr-contrib-land .tumbleweed path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--c-on-ground-muted) 70%, var(--c-ground));
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+.fr-contrib-land .tumbleweed .spin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- Fogueira: brilho no chão, chamas, faíscas e fumaça ---------- */
+
+.fr-contrib-land .glow {
+  opacity: 0.6;
+}
+.fr-contrib-land .glow-core {
+  stop-color: var(--c-ochre);
+  stop-opacity: 0.5;
+}
+.fr-contrib-land .glow-edge {
+  stop-color: var(--c-ochre);
+  stop-opacity: 0;
+}
+.fr-contrib-land .logs {
+  fill: var(--c-ground);
+}
+/* As chamas são o desenho do fogo do "Sobre mim" (base em 280, 452), em miniatura */
+.fr-contrib-land .fire path {
+  transform-origin: 280px 452px;
+}
+.fr-contrib-land .fire .flame-out {
+  fill: var(--c-rust);
+}
+.fr-contrib-land .fire .flame-mid {
+  fill: var(--c-ochre);
+}
+.fr-contrib-land .fire .flame-in {
+  fill: var(--c-on-ground);
+}
+.fr-contrib-land .sparks circle {
+  --spark-x: 30px;
+  --spark-y: -260px;
+
+  fill: var(--c-ochre);
+  opacity: 0;
+}
+.fr-contrib-land .smoke {
+  --steam-y: -40px;
+
+  fill: none;
+  stroke: var(--c-on-ground-muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+/* ---------- Vida: tudo em laço, calmo, e só sem movimento reduzido ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Cada chama no seu ritmo, sempre presa à lenha */
+  .fr-contrib-land .fire path {
+    animation: fr-campfire-flick 1.3s ease-in-out infinite alternate;
+  }
+  .fr-contrib-land .fire .flame-mid {
+    animation-duration: 0.95s;
+    animation-direction: alternate-reverse;
+  }
+  .fr-contrib-land .fire .flame-in {
+    animation-duration: 0.75s;
+  }
+  /* O brilho no chão pulsa com o fogo */
+  .fr-contrib-land .glow {
+    animation: fr-contrib-glow 1.6s ease-in-out infinite alternate;
+  }
+  /* A frente da barraca acompanha o brilho do fogo */
+  .fr-contrib-land .tent .lit {
+    animation: fr-contrib-firelight 1.6s ease-in-out infinite alternate;
+  }
+  /* Faíscas: cada uma sai num momento e para um lado */
+  .fr-contrib-land .sparks circle {
+    animation: fr-campfire-spark 3.2s ease-out infinite;
+  }
+  .fr-contrib-land .sparks circle:nth-child(2) {
+    --spark-x: -24px;
+    animation-delay: 1.1s;
+  }
+  .fr-contrib-land .sparks circle:nth-child(3) {
+    --spark-x: 50px;
+    animation-delay: 2.2s;
+  }
+  /* Fumaça: os dois fios se alternam */
+  .fr-contrib-land .smoke {
+    animation: fr-campfire-steam 4s ease-out infinite;
+  }
+  .fr-contrib-land .smoke + .smoke {
+    animation-delay: 2s;
+  }
+  /* Rabo: abana de vez em quando, cada cavalo no seu tempo */
+  .fr-contrib-land .horse .tail {
+    animation: fr-contrib-swish 5s ease-in-out var(--swish-delay) infinite;
+  }
+  /* Cabeça: o cavalo do cocho baixa até a água, bebe um pouco e volta; a água treme enquanto ele bebe */
+  .fr-contrib-land .horse.is-drinking .head {
+    animation: fr-contrib-drink 9s ease-in-out infinite;
+  }
+  .fr-contrib-land .water {
+    animation: fr-contrib-ripple 9s ease-in-out infinite;
+  }
+  /* Rolo de feno: atravessa em ~15s, em rajadas, e some por ~7s; as três camadas no mesmo tempo */
+  .fr-contrib-land .tumbleweed,
+  .fr-contrib-land .tumbleweed .bounce,
+  .fr-contrib-land .tumbleweed .spin {
+    animation: fr-contrib-roll 22s ease-in-out infinite;
+  }
+  .fr-contrib-land .tumbleweed .bounce {
+    animation-name: fr-contrib-hop;
+  }
+  .fr-contrib-land .tumbleweed .spin {
+    animation-name: fr-contrib-spin;
+  }
+}
+
+@keyframes fr-contrib-glow {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fr-contrib-firelight {
+  to {
+    opacity: 0.22;
+  }
+}
+@keyframes fr-contrib-swish {
+  0%,
+  70%,
+  100% {
+    rotate: 0deg;
+  }
+  76% {
+    rotate: 22deg;
+  }
+  82% {
+    rotate: -8deg;
+  }
+  88% {
+    rotate: 14deg;
+  }
+}
+@keyframes fr-contrib-ripple {
+  0%,
+  28%,
+  72%,
+  100% {
+    scale: 1 1;
+    opacity: 0.35;
+  }
+  40%,
+  60% {
+    scale: 0.9 1.6;
+    opacity: 0.5;
+  }
+  50% {
+    scale: 1.05 1;
+    opacity: 0.4;
+  }
+}
+/* As frações do caminho são as mesmas no andar e no giro (ver .tumbleweed) */
+@keyframes fr-contrib-roll {
+  0% {
+    translate: -40px 0;
+  }
+  12% {
+    translate: calc(-40px + 0.16 * (100% + 80px)) 0;
+  }
+  28% {
+    translate: calc(-40px + 0.4 * (100% + 80px)) 0;
+  }
+  40% {
+    translate: calc(-40px + 0.52 * (100% + 80px)) 0;
+  }
+  58% {
+    translate: calc(-40px + 0.82 * (100% + 80px)) 0;
+  }
+  70%,
+  100% {
+    translate: calc(100% + 40px) 0;
+  }
+}
+@keyframes fr-contrib-spin {
+  0% {
+    rotate: 0deg;
+  }
+  12% {
+    rotate: calc(var(--turns) * 0.16 * 360deg);
+  }
+  28% {
+    rotate: calc(var(--turns) * 0.4 * 360deg);
+  }
+  40% {
+    rotate: calc(var(--turns) * 0.52 * 360deg);
+  }
+  58% {
+    rotate: calc(var(--turns) * 0.82 * 360deg);
+  }
+  70%,
+  100% {
+    rotate: calc(var(--turns) * 360deg);
+  }
+}
+/* Pulinhos baixos no meio das rajadas mais fortes */
+@keyframes fr-contrib-hop {
+  0%,
+  17%,
+  23%,
+  44%,
+  50%,
+  53%,
+  56%,
+  100% {
+    translate: 0 0;
+  }
+  20% {
+    translate: 0 -5px;
+  }
+  47% {
+    translate: 0 -6px;
+  }
+  54.5% {
+    translate: 0 -2px;
+  }
+}
+@keyframes fr-contrib-drink {
+  0%,
+  15%,
+  85%,
+  100% {
+    rotate: 0deg;
+  }
+  30%,
+  70% {
+    rotate: 62deg;
+  }
+  45% {
+    rotate: 56deg;
+  }
+  55% {
+    rotate: 62deg;
+  }
+}
+
+/* ---------- Telas médias: o feno dá menos voltas na travessia, que é mais curta ---------- */
+
+@media (max-width: 1100px) {
+  .fr-contrib-land .tumbleweed {
+    --turns: 12;
+  }
+}
+
+/* ---------- Mobile: cacto e ossada mais perto da borda, o acampamento chega um pouco para dentro (a barraca
+   cabe) e o cavalo de fora sai, com o tronco e a corda dele ---------- */
+
+@media (max-width: 760px) {
+  .fr-contrib-land .tumbleweed {
+    --turns: 6;
+  }
+  .fr-contrib-land {
+    height: 200px;
+  }
+  .fr-contrib-land .cactus {
+    translate: -100px 0;
+  }
+  /* A ossada vai para baixo do cacto, longe do cocho */
+  .fr-contrib-land .bones {
+    translate: -190px 0;
+  }
+  .fr-contrib-land .right {
+    translate: 30px 0;
+  }
+  .fr-contrib-land .horse.is-outer,
+  .fr-contrib-land .hitch,
+  .fr-contrib-land .rope {
+    display: none;
+  }
+}

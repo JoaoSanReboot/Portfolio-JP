@@ -8,6 +8,7 @@ Feito com **Angular 22** (standalone, signals, zoneless) e CSS puro. Deploy na V
 npm install
 npm start        # http://localhost:4200
 npm run build    # saída em dist/portfolio-jp/browser
+npm run contributions  # atualiza o céu de contribuições (precisa de GITHUB_TOKEN no .env)
 ```
 
 ## Estrutura
@@ -15,9 +16,10 @@ npm run build    # saída em dist/portfolio-jp/browser
 ```
 .claude/CLAUDE.md          Guia do projeto: decisões de design, regras e convenções
 docs/
-  reference/               Referências visuais (main-page.html, about-me.html)
+  reference/               Referências visuais (main-page.html, git.html, about-me.html, transição.html)
   photos/                  Foto original, antes do recorte
 public/                    Arquivos servidos como estão (favicon, profile-photo.jpg)
+scripts/                   github-contributions.mjs: baixa as contribuições do GitHub (npm run contributions)
 src/
   index.html, main.ts      Página e ponto de entrada
   tsconfig.json            TypeScript + atalhos de import (@domain, @data, @presentation)
@@ -36,12 +38,15 @@ src/
       repositories/        Implementação estática do contrato
     presentation/          Interface
       shared/              Peças reutilizáveis: navigation-menu, chapter-bullets, paper-texture,
-                           rail-divider, block-header, campfire-closing, reveal-on-scroll,
+                           rail-divider, reveal-on-scroll, follow-scroll,
                            loading-screen (tela de carregamento; a marcação dela fica em src/index.html)
       sections/main-page/  Primeira tela: monta a cena e conduz o loop (números em main-page.scene.ts)
         parts/             Uma pasta por peça: sun-and-mountains, train, horse-riders, plateau,
                            photo-card, name-and-role, ground-and-cactus, action-buttons
-      sections/about-me/   Capítulo 1, "Sobre mim" (+ parts/, uma pasta por bloco)
+      sections/contributions/  Capítulo 1, "Contribuições": o ano no GitHub como um céu noturno
+                           (star-sky, night-landscape); anoitece junto com o pôr do sol da página principal
+                           Textos em data/content/contributions.ts; números em contributions-activity.ts (gerado)
+      sections/about-me/   Capítulo 2, "Sobre mim" (+ parts/, uma pasta por bloco)
                            Textos em data/content/about-me.ts
 ```
 

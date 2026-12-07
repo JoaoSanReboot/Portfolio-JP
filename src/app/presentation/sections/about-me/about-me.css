@@ -3,9 +3,17 @@
  * capítulos (margens, rótulo, aparição no scroll) está em src/styles/chapter-base.css.
  */
 
+/* Tempo da fogueira pegando: a faísca cai, o fogo pega e a luz clareia a banda (parts/firelight e o fogo da cena) */
+.fr-chapter.fr-about {
+  --kindle-s: 4.4s;
+}
+
 /* ---------- Abertura: o texto ocupa o que sobra da fogueira ---------- */
 
+/* Ocupa a altura que sobra da banda abaixo do trilho, com o texto e a fogueira centrados nela */
 .fr-about-opening {
+  flex: 1;
+  align-content: center;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(440px, 29vw, 540px);
   gap: 72px;

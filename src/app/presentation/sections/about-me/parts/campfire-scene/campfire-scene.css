@@ -251,6 +251,77 @@
   animation-delay: 2.1s;
 }
 
+/* ---------- Fogo apagado e fogo pegando (o tempo, --kindle-s, vem da seção) ---------- */
+
+/* Apagado: só a lenha, sem chama, sem faísca e sem clarão. A chama cresce presa à base. */
+.fr-about-campfire .fire {
+  transform-origin: 280px 452px;
+}
+.fr-about-campfire.is-out .fire {
+  scale: 0;
+}
+.fr-about-campfire.is-out .sparks {
+  opacity: 0;
+}
+.fr-about-campfire.is-out .glow {
+  fill-opacity: 0;
+}
+/* Pegando: a faísca cai na lenha (até ~36% do tempo), a brasa acende, a chama pega em sobressaltos e o clarão
+   sobe; as frações são as mesmas da luz da seção (parts/firelight). */
+.fr-about-campfire.is-catching .fire {
+  animation: fr-about-catch var(--kindle-s) ease-out both;
+}
+.fr-about-campfire.is-catching .sparks {
+  animation: fr-about-catch-sparks var(--kindle-s) linear both;
+}
+.fr-about-campfire.is-catching .glow {
+  animation:
+    fr-about-catch-glow var(--kindle-s) linear both,
+    fr-about-glow 2.4s ease-in-out infinite alternate;
+}
+@keyframes fr-about-catch {
+  0%,
+  46% {
+    scale: 0;
+  }
+  50% {
+    scale: 0.22 0.3;
+  }
+  53% {
+    scale: 0.14 0.18;
+  }
+  58% {
+    scale: 0.55 0.7;
+  }
+  62% {
+    scale: 0.45 0.52;
+  }
+  70%,
+  100% {
+    scale: 1;
+  }
+}
+@keyframes fr-about-catch-sparks {
+  0%,
+  60% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes fr-about-catch-glow {
+  0%,
+  48% {
+    fill-opacity: 0;
+  }
+  75%,
+  100% {
+    fill-opacity: 1;
+  }
+}
+
 /* ---------- Legenda ---------- */
 
 .fr-about-campfire figcaption {

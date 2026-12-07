@@ -18,6 +18,7 @@
   --c-mesa: var(--mesa, #c9733f);
   --c-line: var(--line, #cdb896);
   --c-focus: var(--focus, #1f6f6a);
+  --c-night: var(--night-sky, #16110e); /* céu da noite: fundo de .fr-night */
 
   --f-display: 'Ultra', Georgia, serif; /* Página principal: nome e menu mobile */
   --f-poster: 'Big Shoulders Display', 'Arial Narrow', sans-serif; /* capítulos: títulos */
@@ -30,11 +31,13 @@
 }
 
 /*
- * Tema "lua" (noite). Nada o liga: o site não tem troca de tema. Para ativar,
- * ponha data-theme="lua" no <html>. As cores que não aparecem aqui são iguais nos dois temas.
+ * Paleta noturna. Vale dentro da classe .fr-night (o capítulo "Contribuições") e no site
+ * inteiro com data-theme="lua" no <html> (nada liga isso: o site não tem troca de tema). As cores que
+ * não aparecem aqui são iguais de dia e de noite.
  */
-:root[data-theme='lua'] {
-  --c-paper: var(--paper, #16110e);
+:root[data-theme='lua'],
+.fr-night {
+  --c-paper: var(--paper, var(--c-night));
   --c-raised: var(--paper-raised, #211915);
   --c-sand: var(--sand, #2e231c);
   --c-ink: var(--ink, #f1e7d3);

@@ -1,6 +1,7 @@
 import { Chapter } from '../entities/chapter';
 import { Profile } from '../entities/profile';
 import { AboutMeContent } from '../entities/about-me';
+import { ContributionsActivity, ContributionsContent } from '../entities/contributions';
 
 /**
  * Contrato de acesso ao conteúdo do portfólio.
@@ -10,4 +11,6 @@ export abstract class PortfolioRepository {
   abstract profile(): Profile;
   abstract chapters(): readonly Chapter[];
   abstract aboutMe(): AboutMeContent;
+  abstract contributions(): ContributionsContent;
+  abstract contributionsActivity(): ContributionsActivity;
 }

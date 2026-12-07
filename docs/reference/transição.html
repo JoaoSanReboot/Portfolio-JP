@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transição pôr do sol — Sobre mim → Céu de 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Ultra&family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papel: #f1e7d3;
+    --tinta: #1e1612;
+    --noite: #16110e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font-family: 'Instrument Sans', system-ui, sans-serif; }
+
+  /* ---------- seções de exemplo (troque pelas suas) ---------- */
+  .sobre { min-height: 100vh; padding: 96px 64px; display: flex; gap: 64px; align-items: center; }
+  .sobre h2 { font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 112px; line-height: .86; margin: 0 0 24px; }
+  .sobre p { max-width: 620px; font-size: 18px; line-height: 1.6; color: #5e4c3f; }
+  .fogueira { width: 360px; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 70%, #6b2e1a, #2a1712 70%); flex-shrink: 0; }
+
+  .ceu { min-height: 100vh; padding: 96px 64px; background: var(--noite); color: var(--papel); }
+  .ceu h2 { font-family: 'Ultra', serif; font-weight: 400; font-size: 84px; margin: 0 0 16px; }
+  .ceu p { color: #b9a58c; font-size: 18px; }
+
+  /* ---------- A TRANSIÇÃO ---------- */
+  .por-do-sol {
+    --p: 0;                       /* 0 = começo da faixa, 1 = fim (o JS atualiza) */
+    position: relative;
+    height: 120vh;                /* quanto maior, mais lenta a transição */
+    overflow: hidden;
+    /* o céu: dia → entardecer → crepúsculo → noite */
+    background: linear-gradient(to bottom,
+      #f1e7d3 0%,
+      #ecd3a8 18%,
+      #e0a46a 34%,
+      #c9733f 46%,
+      #8a3a20 60%,
+      #3d1a12 76%,
+      #16110e 92%);
+  }
+  /* o sol desce e afunda atrás das montanhas */
+  .por-do-sol .sol {
+    position: absolute; left: 50%;
+    width: min(34vw, 340px); aspect-ratio: 1; border-radius: 50%;
+    background: #a8401f;
+    box-shadow: 0 0 120px 40px rgba(224, 105, 63, calc(.45 * (1 - var(--p))));
+    transform: translate(-50%, 0);
+    top: calc(8% + var(--p) * 52%);
+  }
+  /* as listras do sol, como na sua hero */
+  .por-do-sol .sol::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: repeating-linear-gradient(to bottom, transparent 0 62%, #ecd3a8 62% 64%, transparent 64% 68%);
+    opacity: calc(1 - var(--p) * 1.4);
+  }
+  /* montanhas em silhueta: a frente cobre o sol */
+  .por-do-sol .montanhas { position: absolute; left: 0; bottom: 30%; width: 100%; height: 22%; }
+  .por-do-sol .chao { position: absolute; left: 0; bottom: 0; width: 100%; height: 31%; background: linear-gradient(#2a1712, var(--noite)); }
+  /* as estrelas aparecem na segunda metade */
+  .por-do-sol .estrelas {
+    position: absolute; inset: 0 0 40% 0;
+    background-image:
+      radial-gradient(1.6px 1.6px at 12% 30%, #f1e7d3 99%, transparent),
+      radial-gradient(1.2px 1.2px at 27% 12%, #f1e7d3 99%, transparent),
+      radial-gradient(2px 2px at 41% 26%, #ffe2a0 99%, transparent),
+      radial-gradient(1.2px 1.2px at 58% 9%, #f1e7d3 99%, transparent),
+      radial-gradient(1.6px 1.6px at 73% 22%, #f1e7d3 99%, transparent),
+      radial-gradient(2px 2px at 88% 14%, #ffe2a0 99%, transparent),
+      radial-gradient(1.2px 1.2px at 94% 36%, #f1e7d3 99%, transparent),
+      radial-gradient(1.4px 1.4px at 6% 8%, #f1e7d3 99%, transparent);
+    opacity: clamp(0, calc((var(--p) - .45) * 2.2), 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .por-do-sol .sol { top: 58%; }
+    .por-do-sol .estrelas { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<section class="sobre">
+  <div>
+    <h2>SOBRE<br>MIM</h2>
+    <p>Texto do Sobre mim. Role para baixo para ver o dia virar noite até chegar na seção de contribuições.</p>
+  </div>
+  <div class="fogueira" aria-hidden="true"></div>
+</section>
+
+<!-- A TRANSIÇÃO: coloque entre o Sobre mim e o Céu de 2026 -->
+<div class="por-do-sol" aria-hidden="true">
+  <div class="estrelas"></div>
+  <div class="sol"></div>
+  <svg class="montanhas" viewBox="0 0 1440 200" preserveAspectRatio="none">
+    <polygon points="0,120 180,116 220,70 460,64 500,110 820,114 870,40 1130,34 1180,96 1440,100 1440,200 0,200" fill="#4a2416"></polygon>
+    <polygon points="0,170 240,166 280,130 560,126 600,160 1000,164 1040,128 1260,124 1300,156 1440,158 1440,200 0,200" fill="#2a1712"></polygon>
+  </svg>
+  <div class="chao"></div>
+</div>
+
+<section class="ceu">
+  <h2>CÉU DE 2026</h2>
+  <p>Aqui entra a sua seção de contribuições.</p>
+</section>
+
+<script>
+  // Atualiza --p (0 → 1) conforme a faixa atravessa a tela.
+  (function () {
+    const faixa = document.querySelector('.por-do-sol');
+    if (!faixa) return;
+    let agendado = false;
+    function atualizar() {
+      agendado = false;
+      const r = faixa.getBoundingClientRect();
+      const total = r.height + window.innerHeight;          // da entrada pela base até sair pelo topo
+      const p = Math.min(1, Math.max(0, (window.innerHeight - r.top) / total));
+      faixa.style.setProperty('--p', p.toFixed(4));
+    }
+    function pedir() { if (!agendado) { agendado = true; requestAnimationFrame(atualizar); } }
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    atualizar();
+  })();
+</script>
+</body>
+</html>

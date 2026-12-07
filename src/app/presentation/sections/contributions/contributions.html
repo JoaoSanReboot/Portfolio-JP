@@ -1,0 +1,47 @@
+<!--
+  Capítulo 1, "Contribuições", à noite (.fr-night troca a paleta; o fundo sai do entardecer ao entrar na tela):
+  trilho, título e a lua que nasce, o céu de contribuições, o total e o horizonte com a fauna.
+-->
+<section
+  #section
+  class="fr-chapter fr-night fr-contrib"
+  id="contribuicoes"
+  aria-labelledby="contribuicoes-titulo"
+>
+  <app-paper-texture />
+  <app-rail-divider [chapter]="1" [label]="content.trilho" />
+
+  <!-- Abertura: título e texto à esquerda, lua à direita -->
+  <div class="fr-contrib-opening">
+    <div>
+      <h2 class="title" id="contribuicoes-titulo">{{ content.titulo }}</h2>
+      <p class="text">{{ content.texto }}</p>
+    </div>
+    <!-- Lua listrada: três faixas vazadas (o céu aparece por elas) na parte de baixo. Sobe com --night. -->
+    <svg class="moon" viewBox="0 0 120 120" aria-hidden="true">
+      <mask id="fr-contrib-moon">
+        <rect width="120" height="120" fill="#fff" />
+        <rect y="80" width="120" height="4" />
+        <rect y="92" width="120" height="6" />
+        <rect y="106" width="120" height="8" />
+      </mask>
+      <circle class="disc" cx="60" cy="60" r="60" mask="url(#fr-contrib-moon)" />
+    </svg>
+  </div>
+
+  <app-star-sky
+    [days]="days"
+    [from]="from"
+    [to]="to"
+    [unit]="content.contribuicao"
+    [description]="content.descricao"
+  />
+
+  <!-- Total do ano: sobe junto com as estrelas (contributions.ts → count) -->
+  <p class="fr-contrib-total">
+    <span #counter class="count">{{ reducedMotion ? total : 0 }}</span>
+    <span class="fr-k">{{ content.contador }} {{ activity.ano }}</span>
+  </p>
+
+  <app-night-landscape />
+</section>

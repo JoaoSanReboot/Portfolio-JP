@@ -2,3 +2,10 @@
 .fr-sun-disc {
   fill: var(--c-rust);
 }
+/* Céu do entardecer e da noite: acendem com --dusk e --night (0 a 1), que main-page.ts põe ao rolar */
+.fr-sky-dusk {
+  opacity: var(--dusk);
+}
+.fr-sky-night {
+  opacity: var(--night);
+}

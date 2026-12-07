@@ -3,7 +3,7 @@
  * O estilo de cada peça fica no CSS dela (parts/*), e os tokens em src/styles/colors-and-fonts.css.
  *
  * Índice
- *   1. Base             3. Entrada (~2,2s)
+ *   1. Base             3. Entrada (~2,2s)          5. Anoitecer
  *   2. Palco            4. Movimento reduzido
  */
 
@@ -171,4 +171,29 @@
 }
 .fr-main-page.is-reduced .a {
   opacity: 1;
+}
+
+/* ========== 5. Anoitecer ========== */
+
+/* Conforme a página principal sai da tela, main-page.ts põe --dusk e --night (0 a 1) na página: o céu acende
+   (sun-and-mountains.css), a areia e a mesa da paisagem afundam na cor da noite, e o nome, o cargo e o menu
+   clareiam até a cor do texto sobre o chão. O texto vira num trecho curto da noite (--text-night), depois que
+   o céu atrás dele já escureceu, para não passar muito tempo da mesma cor do céu. As cores do dia ficam em
+   --day-* para a mistura. */
+.fr-main-page {
+  --dusk: 0;
+  --night: 0;
+  --day-ink: var(--c-ink);
+  --day-sand: var(--c-sand);
+  --day-mesa: var(--c-mesa);
+}
+.fr-main-page .fr-stage {
+  --c-sand: color-mix(in oklab, var(--c-night) calc(var(--night) * 70%), var(--day-sand));
+  --c-mesa: color-mix(in oklab, var(--c-night) calc(var(--night) * 70%), var(--day-mesa));
+}
+.fr-main-page .fr-name,
+.fr-main-page .fr-role,
+.fr-main-page .fr-navigation {
+  --text-night: clamp(0, (var(--night) - 0.4) * 3, 1);
+  --c-ink: color-mix(in oklab, var(--c-on-ground) calc(var(--text-night) * 100%), var(--day-ink));
 }

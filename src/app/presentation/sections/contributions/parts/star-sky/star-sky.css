@@ -1,0 +1,168 @@
+/*
+ * Céu de contribuições (app-star-sky). Cada casa da grade mede --cell; a estrela é um círculo no meio,
+ * com tamanho e brilho pelo nível (.lv-0 a .lv-4). O balão (.tip) mostra o dia sob o mouse ou o teclado.
+ * --weeks vem do componente (contributions.scene.ts), --lit da seção (light()) e --w (semana) de cada estrela.
+ */
+.fr-contrib-sky {
+  display: block;
+  container-type: inline-size;
+  margin-top: 56px;
+}
+
+/* ---------- Pontas do ano ---------- */
+
+.fr-contrib-sky .ends {
+  display: flex;
+  justify-content: space-between;
+  width: calc(var(--weeks) * var(--cell));
+  margin: 0 auto 10px;
+}
+
+/* ---------- Grade ---------- */
+
+/* Casas de até 22px; em telas estreitas, o ano inteiro cabe na largura */
+.fr-contrib-sky .grid,
+.fr-contrib-sky .ends {
+  --cell: min(22px, calc(100cqw / var(--weeks)));
+}
+.fr-contrib-sky .grid {
+  display: grid;
+  grid-template-rows: repeat(7, var(--cell));
+  grid-auto-columns: var(--cell);
+  grid-auto-flow: column;
+  justify-content: center;
+  position: relative;
+  border-radius: 4px;
+}
+.fr-contrib-sky .grid:focus-visible {
+  outline-offset: 8px;
+}
+
+/* ---------- Estrelas (o tamanho é uma fração da casa) ---------- */
+
+/* A estrela ocupa a casa inteira, para ser fácil de clicar mesmo quando é só um pontinho; o ponto é o ::before */
+.fr-contrib-star {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.fr-contrib-star::before {
+  content: '';
+  width: calc(var(--cell) * var(--size));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--c-ink);
+}
+.fr-contrib-star.lv-0 {
+  --size: 0.09;
+}
+.fr-contrib-star.lv-0::before {
+  background: var(--c-line);
+}
+.fr-contrib-star.lv-1 {
+  --size: 0.16;
+  --glow: 0.6;
+}
+.fr-contrib-star.lv-2 {
+  --size: 0.24;
+}
+.fr-contrib-star.lv-2::before {
+  box-shadow: 0 0 4px color-mix(in srgb, var(--c-ink) 35%, transparent);
+}
+.fr-contrib-star.lv-3 {
+  --size: 0.33;
+}
+.fr-contrib-star.lv-3::before {
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--c-ink) 55%, transparent);
+}
+.fr-contrib-star.lv-4 {
+  --size: 0.45;
+}
+.fr-contrib-star.lv-4::before {
+  background: color-mix(in srgb, var(--c-ochre) 45%, var(--c-ink));
+  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--c-ochre) 75%, transparent);
+}
+/* Os dias que ainda virão guardam o lugar, sem estrela */
+.fr-contrib-star.is-future {
+  visibility: hidden;
+}
+/* Dia escolhido (clique, toque ou teclado): um anel em volta do ponto */
+.fr-contrib-star.is-active::before {
+  outline: 1px solid var(--c-ink);
+  outline-offset: 4px;
+}
+
+/* ---------- Balão do dia ---------- */
+
+.fr-contrib-sky .tip {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--c-line);
+  border-radius: 4px;
+  background: var(--c-raised);
+  color: var(--c-ink);
+  font: 500 11px/14px var(--f-mono);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  /* Centrado em cima da estrela */
+  translate: -50% calc(-100% - 12px);
+  opacity: 0;
+  transition: opacity 0.15s var(--e-out);
+}
+.fr-contrib-sky .tip.is-on {
+  opacity: 1;
+}
+.fr-contrib-sky .tip[data-align='start'] {
+  translate: -12px calc(-100% - 12px);
+}
+.fr-contrib-sky .tip[data-align='end'] {
+  translate: calc(-100% + 12px) calc(-100% - 12px);
+}
+
+/* ---------- Acender: as estrelas acendem coluna a coluna, de janeiro a dezembro ---------- */
+
+/* --lit (0 a 1) é até onde o ano já acendeu (contributions.ts); --fade e --spread vêm de SKY. Cada estrela
+   acende num trecho de --fade
+   colunas, na vez da sua coluna mais um atraso solto (--j, de 0 a 1, até --spread colunas): o céu acende em
+   onda, de janeiro a dezembro, mas não em fila. Ela aparece aos poucos e cresce de 40% até o tamanho dela. */
+.fr-contrib-sky {
+  --lit: 0;
+}
+.fr-contrib-star {
+  --turn: calc(var(--w) + var(--j) * var(--spread)); /* coluna em que esta estrela acende */
+  --reach: calc(
+    var(--lit) * (var(--weeks) + var(--fade) + var(--spread))
+  ); /* até onde a onda chegou */
+  --on: clamp(0, (var(--reach) - var(--turn)) / var(--fade), 1);
+  scale: calc(0.4 + 0.6 * var(--on));
+  opacity: calc(var(--on) * var(--glow, 1));
+}
+/* As mais fortes cintilam */
+@media (prefers-reduced-motion: no-preference) {
+  .fr-contrib-star.lv-4 {
+    animation: fr-contrib-twinkle 2.6s ease-in-out infinite;
+  }
+}
+@keyframes fr-contrib-twinkle {
+  50% {
+    filter: opacity(0.5);
+  }
+}
+/* Movimento reduzido: o céu nasce aceso */
+@media (prefers-reduced-motion: reduce) {
+  .fr-contrib-sky {
+    --lit: 1;
+  }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 760px) {
+  .fr-contrib-sky {
+    margin-top: 48px;
+  }
+}
