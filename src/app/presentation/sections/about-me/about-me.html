@@ -1,14 +1,19 @@
-<!-- Capítulo 1, "Sobre mim": título e texto à esquerda, fogueira à direita. -->
-<section class="fr-chapter fr-about" id="quem-sou" aria-labelledby="quem-sou-titulo">
+<!--
+  Capítulo 2, "Sobre mim": título e texto à esquerda, fogueira à direita. Chega no escuro; quando a fogueira
+  pega (app-firelight), a luz dela clareia a banda e a abertura entra.
+-->
+<section #section class="fr-chapter fr-about" id="quem-sou" aria-labelledby="quem-sou-titulo">
   <app-paper-texture />
-  <app-rail-divider [chapter]="1" [label]="content.trilho" />
+  <app-rail-divider [chapter]="2" [label]="content.trilho" />
 
-  <!-- --d = degrau da entrada -->
-  <div #opening class="fr-about-opening" appRevealOnScroll>
+  <!-- --d = degrau da entrada; a entrada começa quando a fogueira pega (is-seen) -->
+  <div #opening class="fr-about-opening" [class.is-seen]="kindled()">
     <div>
       <h2 class="title" id="quem-sou-titulo" [attr.aria-label]="content.titulo">
         @for (line of titleLines; track $index) {
-          <span class="ln"><span>{{ line }}</span></span>
+          <span class="ln"
+            ><span>{{ line }}</span></span
+          >
         }
       </h2>
       <div class="body">
@@ -17,6 +22,14 @@
         }
       </div>
     </div>
-    <app-campfire-scene class="r" style="--d: 2" [content]="content.ilustracao" [reducedMotion]="reducedMotion" />
+    <app-campfire-scene
+      class="r"
+      style="--d: 2"
+      [content]="content.ilustracao"
+      [fire]="fire()"
+      [reducedMotion]="reducedMotion"
+    />
   </div>
+
+  <app-firelight [kindling]="kindled()" />
 </section>

@@ -39,9 +39,9 @@
   animation-delay: calc(var(--g) * 2);
 }
 
-/* ---------- Desistência ---------- */
+/* ---------- Desistência e reencontro ---------- */
 
-/* Freando: a passada fica mais lenta */
+/* Freando ou no trote: a passada fica mais lenta */
 .fr-rider.is-slowing {
   --gait: 0.7s;
 }

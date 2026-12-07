@@ -29,6 +29,30 @@ export const SUN_TRANSFORM = {
   mobile: 'translate(903 232) scale(.5)',
 } as const;
 
+/**
+ * Pôr do sol ao rolar: conforme a página principal sai da tela, o sol desce até sumir atrás das montanhas e o
+ * céu passa, em degradê, do dia ao entardecer e à noite; ao mesmo tempo, o capítulo de baixo escurece junto.
+ * O progresso vai de 0 (página no topo) a 1 (página toda fora da tela).
+ * - `sink`: quanto o sol desce, em unidades do desenho do sol (o mobile o escala pela metade).
+ * - `sun`, `dusk` e `night`: em que trecho do progresso o sol desce, o entardecer acende e a noite cai (a
+ *   noite também escurece a paisagem e clareia o nome; ver main-page.css).
+ */
+export const SUNSET = {
+  sink: { desktop: 380, mobile: 920 },
+  sun: [0, 0.7],
+  dusk: [0, 0.4],
+  night: [0.2, 0.9],
+} as const;
+
+/**
+ * Quanto uma etapa do pôr do sol já aconteceu (0 a 1), dado o trecho [início, fim] em que ela ocorre. Começa e
+ * termina devagar (smoothstep), para nenhuma etapa entrar ou parar de repente.
+ */
+export function sunsetStage(progress: number, [from, to]: readonly [number, number]): number {
+  const t = clamp((progress - from) / (to - from), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 /** Paralaxe: deslocamento máximo de cada camada (px) e inclinação máxima do cartão da foto (graus). */
 export const PARALLAX = { far: [6, 3], mid: [14, 4], sun: [3, 2], cardTilt: [18, 14] } as const;
 
@@ -99,8 +123,8 @@ export interface Puff {
 // Pistoleiros
 // =====================================================================================
 
-/** Pistoleiros: um pouco à frente dos trilhos e com uma velocidade extra limitada para alcançar o trem. */
-export const RIDER = { y: 646, maxCatchUp: 30, maxFallBack: -12 } as const;
+/** Pistoleiros: um pouco à frente dos trilhos e com velocidade extra e aceleração limitadas. */
+export const RIDER = { y: 646, maxCatchUp: 30, maxFallBack: -12, acceleration: 70 } as const;
 
 /**
  * Elenco: distância-alvo até a traseira do trem (`offset`), se estão armados (`gun`)
@@ -125,6 +149,19 @@ export const GIVE_UP = {
   turnS: 0.4,
   retreatSpeed: 64,
   offscreen: 60,
+} as const;
+
+/**
+ * Reencontro: o trem dá a volta e alcança quem ainda estava indo embora. Quando ele chega a
+ * `distance` do mais próximo, o bando freia (`brakeS`, com um atraso de `staggerS` entre um e outro),
+ * vira (`turnS`) e segue no trote (`trotSpeed`) até o trem passar, para então persegui-lo de novo.
+ */
+export const REUNION = {
+  distance: 150,
+  staggerS: 0.1,
+  brakeS: 0.5,
+  turnS: 0.4,
+  trotSpeed: 14,
 } as const;
 
 /**

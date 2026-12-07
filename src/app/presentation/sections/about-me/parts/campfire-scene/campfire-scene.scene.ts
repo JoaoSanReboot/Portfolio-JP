@@ -9,6 +9,9 @@ export interface Point {
   y: number;
 }
 
+/** Onde a lenha se cruza: o ponto em que a faísca cai e de onde a luz do fogo se abre sobre a seção. */
+export const FIRE: Point = { x: 280, y: 440 };
+
 /**
  * Chaleira:
  * - `pivot`: centro do corpo, em volta do qual ela inclina; `spout`: ponta do bico em relação a ele.

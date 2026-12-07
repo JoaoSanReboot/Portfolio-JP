@@ -1,0 +1,208 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Céu de 2026 — referência</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Ultra&family=Big+Shoulders+Display:wght@800&family=Instrument+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+
+body{margin:0}
+.cellD{width:18px;height:18px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cellD:hover{outline:1px solid rgba(241,231,211,0.6);outline-offset:1px}
+.cellD:focus-visible{outline:2px solid #7fd3c8;outline-offset:1px}
+.star{border-radius:50%;transition:width 500ms, height 500ms, background-color 500ms, box-shadow 500ms}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:0.5}}
+.tw{animation:tw 2.6s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.12)}}
+.flame{transform-origin:50% 100%;animation:fl 600ms steps(2) infinite}
+
+html,body{margin:0}</style></head><body><div id="root"></div><template id="tpl">
+
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #16110e; color: #f1e7d3; font-family: 'Instrument Sans', system-ui, sans-serif">
+<svg width="1440" height="900" viewBox="0 0 1440 900" style="position: absolute; inset: 0" aria-hidden="true">
+<defs><clipPath id="moon"><circle cx="1250" cy="140" r="60"></circle></clipPath>
+<radialGradient id="fire" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e3a24a" stop-opacity="0.38"></stop><stop offset="100%" stop-color="#e3a24a" stop-opacity="0"></stop></radialGradient></defs>
+<circle cx="1250" cy="140" r="60" fill="#f1e7d3"></circle>
+<g clip-path="url(#moon)" fill="#16110e"><rect x="1180" y="160" width="140" height="4"></rect><rect x="1180" y="172" width="140" height="6"></rect><rect x="1180" y="186" width="140" height="8"></rect></g>
+<polygon points="0,668 150,664 180,632 380,628 410,660 720,664 760,612 1000,606 1040,650 1440,654 1440,900 0,900" fill="#2e231c"></polygon>
+<polygon points="0,740 200,736 230,704 470,700 500,730 980,734 1010,700 1200,696 1230,722 1440,724 1440,900 0,900" fill="#4a2416"></polygon>
+<path d="M0 772 C 300 752 620 768 900 776 S 1260 784 1440 774 L1440 900 L0 900 Z" fill="#0b0807"></path>
+<circle cx="1300" cy="712" r="80" fill="url(#fire)"></circle>
+<g><rect x="1280" y="716" width="42" height="7" rx="3" fill="#6b4423" transform="rotate(14 1301 719)"></rect><rect x="1280" y="716" width="42" height="7" rx="3" fill="#5a3722" transform="rotate(-14 1301 719)"></rect></g>
+<g class="flame"><polygon points="1288,716 1300,684 1312,716" fill="#e0693f"></polygon><polygon points="1293,716 1301,694 1308,716" fill="#e3a24a"></polygon><polygon points="1297,716 1301,704 1305,716" fill="#f1e7d3"></polygon></g>
+<g fill="#0b0807"><rect x="150" y="676" width="14" height="70" rx="7"></rect><rect x="136" y="694" width="10" height="28" rx="5"></rect><rect x="136" y="714" width="20" height="8" rx="4"></rect><rect x="168" y="686" width="10" height="30" rx="5"></rect><rect x="160" y="706" width="18" height="8" rx="4"></rect></g>
+</svg>
+<div style="position: absolute; left: 64px; right: 64px; top: 48px; display: flex; align-items: center; gap: 16px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 1.8px; white-space: nowrap; color: #b9a58c">IV · NO GITHUB</span>
+<span style="flex-grow: 1; border-top: 2px dotted #3d2f26; margin-right: 150px" aria-hidden="true"></span>
+</div>
+<div style="position: absolute; left: 64px; top: 88px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Ultra', serif; font-weight: 400; font-size: 84px; line-height: 0.95">CÉU DE 2026</h2>
+<p style="margin: 0; max-width: 600px; font-size: 17px; line-height: 26px; color: #b9a58c">Cada estrela é um dia de commits. Quanto mais forte o brilho, mais código saiu naquela noite.</p>
+</div>
+<div style="position: absolute; left: 139px; top: 300px; width: 1162px">
+<div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.8px; color: #b9a58c; margin-bottom: 10px"><span>JAN 2026</span><span>DEZ 2026</span></div>
+<div style="position: relative">
+<div role="grid" aria-label="Commits por dia em 2026" style="display: flex; gap: 4px">
+<sc-for list="{{ weeks }}" as="w" hint-placeholder-count="53">
+<div role="row" style="display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ w.days }}" as="d" hint-placeholder-count="7">
+<button type="button" class="cellD" aria-label="{{ d.label }}" onMouseEnter="{{ d.hover }}" onFocus="{{ d.hover }}" onMouseLeave="{{ unhover }}" onBlur="{{ unhover }}" style="visibility: {{ d.vis }}"><span class="star {{ d.tw }}" style="width: {{ d.sz }}; height: {{ d.sz }}; background-color: {{ d.c }}; box-shadow: {{ d.glow }}"></span></button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ acting }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: {{ actX }}; top: -30px; width: 170px; height: 8px; pointer-events: none; transform: rotate(-8deg); transform-origin: 100% 50%" aria-hidden="true">
+<div style="position: absolute; left: 0; top: 3px; width: 160px; height: 2px; background: linear-gradient(90deg, rgba(241,231,211,0), rgba(241,231,211,0.85))"></div>
+<div style="position: absolute; right: 0; top: 0; width: 8px; height: 8px; border-radius: 50%; background: #fff3d6; box-shadow: 0 0 12px 4px rgba(255,226,160,0.8)"></div>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; top: 500px; display: flex; flex-direction: column; align-items: center">
+<span style="font-family: 'Ultra', serif; font-size: 86px; line-height: 1; color: #e3a24a">{{ counter }}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; letter-spacing: 1.8px; color: #b9a58c">COMMITS SOB AS ESTRELAS EM 2026</span>
+</div>
+<div style="position: absolute; left: 64px; right: 64px; bottom: 40px; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="display: flex; gap: 44px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 38px; line-height: 0.95; color: #f1e7d3">{{ activeDays }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.8px; color: #b9a58c">NOITES ESTRELADAS</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 38px; line-height: 0.95; color: #f1e7d3">{{ streak }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.8px; color: #b9a58c">MAIOR SEQUÊNCIA</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: 38px; line-height: 0.95; color: #f1e7d3">{{ bestDay }}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 1.8px; color: #b9a58c">ESTRELA MAIS FORTE</span></div>
+</div>
+<p aria-live="polite" style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; letter-spacing: 1.2px; text-align: center; color: #f1e7d3">{{ info }} <span style="color: #e3a24a">STOP</span></p>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #b9a58c"><span>Menos</span><div style="display: flex; align-items: center; gap: 4px"><span style="display: inline-block; width: 14px; height: 14px; border-radius:50%;width:3px;height:3px;margin:5px;background:#5e4c3f"></span><span style="display: inline-block; width: 14px; height: 14px; border-radius:50%;width:5px;height:5px;margin:4px;background:#8a7560"></span><span style="display: inline-block; width: 14px; height: 14px; border-radius:50%;width:7px;height:7px;margin:3px;background:#e3cba2"></span><span style="display: inline-block; width: 14px; height: 14px; border-radius:50%;width:9px;height:9px;margin:2px;background:#f1e7d3"></span><span style="display: inline-block; width: 14px; height: 14px; border-radius:50%;width:11px;height:11px;margin:1px;background:#ffe2a0;box-shadow:0 0 6px rgba(227,162,74,0.8)"></span></div><span>Mais</span></div>
+<div style="display: flex; gap: 20px; align-items: center">
+<button type="button" onClick="{{ replay }}" style="min-height: 32px; padding: 0; border: 0; background: transparent; color: #f1e7d3; font-family: 'Instrument Sans', sans-serif; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; cursor: pointer">Ver o céu de novo</button>
+<a href="https://github.com/[SEU-USUARIO]" style="font-family: 'Instrument Sans', sans-serif; font-size: 14px; font-weight: 500; color: #5fb8ae; text-underline-offset: 4px">Ver perfil no GitHub</a>
+</div>
+</div>
+</div>
+</div>
+</template>
+<script>
+class DCLogic { constructor(props){ this.props = props || {}; this.state = {}; }
+  setState(p){ Object.assign(this.state, typeof p === 'function' ? p(this.state) : p); schedule(); } forceUpdate(){ schedule(); } }
+let comp, tpl, root, pending = false;
+function schedule(){ if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; draw(); }); }
+function look(scope, path){ path = path.trim(); if (path === 'true') return true; if (path === 'false') return false; if (/^-?\d+(\.\d+)?$/.test(path)) return +path;
+  return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope); }
+const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g, WHOLE = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+function interp(s, scope){ return s.replace(HOLE, (_, p) => { const v = look(scope, p); return v == null ? '' : String(v); }); }
+const EV = { onclick:'click', onmouseenter:'mouseenter', onmouseleave:'mouseleave', onfocus:'focus', onblur:'blur' };
+function render(node, scope, out){
+  for (const n of node.childNodes){
+    if (n.nodeType === 3){ out.appendChild(document.createTextNode(interp(n.nodeValue, scope))); continue; }
+    if (n.nodeType !== 1) continue;
+    const tag = n.localName;
+    if (tag === 'sc-for'){ const list = look(scope, WHOLE.exec(n.getAttribute('list'))[1]) || []; const as = n.getAttribute('as');
+      list.forEach((it, i) => render(n, Object.assign({}, scope, { [as]: it, $index: i }), out)); continue; }
+    if (tag === 'sc-if'){ if (look(scope, WHOLE.exec(n.getAttribute('value'))[1])) render(n, scope, out); continue; }
+    if (tag === 'helmet') continue;
+    const el = n.namespaceURI && n.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(n.namespaceURI, n.localName) : document.createElement(n.localName);
+    for (const a of n.attributes){
+      const name = a.name.toLowerCase();
+      if (name.startsWith('hint-')) continue;
+      if (EV[name]){ const m = WHOLE.exec(a.value); const fn = m && look(scope, m[1]); if (typeof fn === 'function') el.addEventListener(EV[name], fn); continue; }
+      el.setAttribute(a.name, interp(a.value, scope));
+    }
+    render(n.content || n, scope, el);
+    out.appendChild(el);
+  }
+}
+function draw(){ const vals = comp.renderVals(); const frag = document.createDocumentFragment(); render(tpl, vals, frag); root.replaceChildren(frag); }
+window.addEventListener('DOMContentLoaded', () => {
+  tpl = document.getElementById('tpl').content; root = document.getElementById('root');
+  comp = new Component({}); draw(); if (comp.componentDidMount) comp.componentDidMount();
+});
+
+
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.build();
+this.state = { col: 0, hov: null };
+}
+build() {
+let seed = 21;
+const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+const jan1 = new Date(2026, 0, 1);
+const today = new Date(2026, 10, 25);
+const start = new Date(jan1); start.setDate(jan1.getDate() - jan1.getDay());
+this.grid = [];
+for (let w = 0; w < 53; w++) {
+const col = [];
+const season = 0.45 + 0.4 * Math.sin(w / 5 + 0.6);
+for (let d = 0; d < 7; d++) {
+const date = new Date(start); date.setDate(start.getDate() + w * 7 + d);
+const outside = date < jan1 || date.getFullYear() > 2026;
+const future = !outside && date > today;
+let n = 0;
+if (!outside && !future) {
+const r = rnd() * (d === 0 || d === 6 ? 0.6 : 1) + season * 0.5;
+n = r < 0.5 ? 0 : r < 0.72 ? 1 + Math.floor(rnd() * 3) : r < 0.92 ? 4 + Math.floor(rnd() * 6) : 10 + Math.floor(rnd() * 14);
+}
+const lvl = n === 0 ? 0 : n < 4 ? 1 : n < 10 ? 2 : n < 16 ? 3 : 4;
+col.push({ key: w + '-' + d, w, d, n, lvl, outside, future, jit: rnd(), label: date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }) });
+}
+this.grid.push(col);
+}
+const days = this.grid.flat().filter((x) => !x.outside && !x.future);
+this.activeDays = days.filter((x) => x.n > 0).length;
+let run = 0, best = 0;
+days.forEach((x) => { run = x.n > 0 ? run + 1 : 0; best = Math.max(best, run); });
+this.streak = best;
+this.bestDay = Math.max(...days.map((x) => x.n));
+}
+componentDidMount() {
+let reduce = false;
+try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+if (reduce) this.setState({ col: 56 }); else this.run();
+}
+componentWillUnmount() { clearInterval(this.timer); }
+run() {
+clearInterval(this.timer);
+this.setState({ col: 0 });
+this.timer = setInterval(() => {
+if (this.state.col >= 56) { clearInterval(this.timer); return; }
+this.setState({ col: this.state.col + 1 });
+}, 70);
+}
+base() {
+const { col, hov } = this.state;
+let total = 0, hovCell = null;
+this.grid.forEach((c) => c.forEach((x) => { if (x.w < col && !x.outside && !x.future) total += x.n; if (x.key === hov) hovCell = x; }));
+return { col, hovCell, total: total.toLocaleString('pt-BR'), done: col >= 53, cur: Math.min(col, 52) };
+}
+info(h, idle) {
+if (!h) return idle;
+return h.label.toUpperCase() + ' · ' + (h.future ? 'AINDA POR VIR' : h.n + (h.n === 1 ? ' COMMIT' : ' COMMITS'));
+}
+common(b, idle) {
+return {
+counter: b.total,
+activeDays: this.activeDays,
+streak: this.streak + ' dias',
+bestDay: this.bestDay + ' commits',
+info: this.info(b.hovCell, b.done ? idle : 'REVELANDO 2026...'),
+unhover: () => this.setState({ hov: null }),
+replay: () => this.run()
+};
+}
+renderVals() {
+const b = this.base();
+const size = [2, 3, 5, 7, 10];
+const color = ['#4a3a2e', '#8a7560', '#e3cba2', '#f1e7d3', '#ffe2a0'];
+const glow = ['none', 'none', '0 0 4px rgba(241,231,211,0.35)', '0 0 8px 1px rgba(241,231,211,0.55)', '0 0 14px 3px rgba(227,162,74,0.75)'];
+const weeks = this.grid.map((c) => ({ days: c.map((x) => {
+const shown = x.w < b.col && !x.future;
+return {
+vis: x.outside ? 'hidden' : 'visible',
+sz: (shown ? size[x.lvl] : 0) + 'px',
+c: color[x.lvl],
+glow: shown ? glow[x.lvl] : 'none',
+tw: shown && x.lvl === 4 ? 'tw' : '',
+label: x.label + (x.future ? ': ainda por vir' : ': ' + x.n + (x.n === 1 ? ' commit' : ' commits')),
+hover: () => this.setState({ hov: x.key })
+};
+}) }));
+const c = this.common(b, 'PASSE O MOUSE NUMA ESTRELA PARA VER O DIA');
+return Object.assign(c, { weeks, acting: !b.done, actX: (b.cur * 22 - 160) + 'px' });
+}
+}
+</script></body></html>

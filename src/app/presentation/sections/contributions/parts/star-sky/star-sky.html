@@ -1,0 +1,45 @@
+<!-- Pontas do ano, em cima do céu -->
+<div class="ends fr-k" aria-hidden="true">
+  <span>{{ from() }}</span>
+  <span>{{ to() }}</span>
+</div>
+
+<!--
+  Grade: preenche coluna a coluna (semana), de domingo a sábado. A primeira estrela começa na linha do
+  dia da semana de 1º de janeiro. --w = semana, usada no atraso da varredura.
+-->
+<div
+  class="grid"
+  role="group"
+  tabindex="0"
+  [attr.aria-label]="description()"
+  (click)="onClick($event)"
+  (focus)="onFocus($event)"
+  (blur)="onBlur()"
+  (keydown)="onKeydown($event)"
+>
+  @for (day of days(); track day.index) {
+    <span
+      class="fr-contrib-star"
+      [class]="'lv-' + day.level"
+      [class.is-future]="day.count === null"
+      [class.is-active]="active() === day.index"
+      [attr.data-day]="day.count === null ? null : day.index"
+      [style.--w]="day.week"
+      [style.--j]="day.offset"
+      [style.grid-row-start]="$first ? day.weekday + 1 : null"
+    ></span>
+  }
+
+  <!-- Balão do dia: em cima da estrela; também é lido pelos leitores de tela -->
+  <p
+    class="tip"
+    aria-live="polite"
+    [class.is-on]="tip()"
+    [attr.data-align]="tip()?.align"
+    [style.left.px]="tip()?.x"
+    [style.top.px]="tip()?.y"
+  >
+    {{ tip()?.text }}
+  </p>
+</div>

@@ -1,11 +1,17 @@
 /*
  * Base dos capítulos: as seções abaixo da página principal (Sobre mim, Ferramentas...).
  * Uso: <section class="fr-chapter fr-<secao>">, com <app-paper-texture /> como primeiro filho.
+ * Capítulo à noite: some .fr-night à seção (troca a paleta; ver colors-and-fonts.css).
  */
 .fr-chapter {
   --pad: 72px; /* margem lateral */
-  --pad-end: 120px; /* respiro no fim; o fechamento (app-campfire-closing) o cobre */
+  --pad-end: 120px; /* respiro no fim */
 
+  /* Cada capítulo é uma banda que ocupa pelo menos a tela inteira; os blocos empilham em coluna e cada
+     capítulo decide onde vai o espaço que sobra */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   position: relative;
   overflow: hidden;
   padding: 0 var(--pad) var(--pad-end);
@@ -22,7 +28,8 @@
 .fr-chapter .fr-paper-texture {
   z-index: 0;
 }
-:root[data-theme='lua'] .fr-chapter .fr-paper-texture {
+:root[data-theme='lua'] .fr-chapter .fr-paper-texture,
+.fr-chapter.fr-night .fr-paper-texture {
   mix-blend-mode: screen;
   opacity: 0.05;
 }

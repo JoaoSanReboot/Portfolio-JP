@@ -8,7 +8,16 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { GIVE_UP, RIDER, RIDERS, STRAY_SHOT, StageView, TRAIN, clamp } from '../../main-page.scene';
+import {
+  GIVE_UP,
+  REUNION,
+  RIDER,
+  RIDERS,
+  STRAY_SHOT,
+  StageView,
+  TRAIN,
+  clamp,
+} from '../../main-page.scene';
 
 /**
  * O que cada pistoleiro está fazendo:
@@ -16,9 +25,12 @@ import { GIVE_UP, RIDER, RIDERS, STRAY_SHOT, StageView, TRAIN, clamp } from '../
  * - `exit`: o trem saiu da tela; ele segue reto até sair também.
  * - `brake` → `rear` → `turn` → `retreat`: desistiu (o trem abriu vantagem demais): freia, empina o
  *   cavalo atirando para o alto, dá meia-volta e vai embora para a esquerda.
+ * - `spot` → `turnBack` → `trot`: o trem deu a volta e vem na direção de quem recuava: ele freia, vira e
+ *   segue no trote até o trem passar; então volta a perseguir.
  * - `wait`: fora da tela, esperando o trem dar a volta para entrar de novo atrás dele.
  */
-type Mode = 'chase' | 'exit' | 'brake' | 'rear' | 'turn' | 'retreat' | 'wait';
+type Mode =
+  'chase' | 'exit' | 'brake' | 'rear' | 'turn' | 'retreat' | 'spot' | 'turnBack' | 'trot' | 'wait';
 
 /** Classes de animação (horse-riders.css) ligadas em cada modo. */
 const MODE_CLASSES: Record<Mode, readonly string[]> = {
@@ -28,6 +40,9 @@ const MODE_CLASSES: Record<Mode, readonly string[]> = {
   rear: ['is-halted', 'is-rearing'],
   turn: ['is-halted', 'is-back'],
   retreat: ['is-back'],
+  spot: ['is-slowing', 'is-back'],
+  turnBack: ['is-halted'],
+  trot: ['is-slowing'],
   wait: [],
 };
 const ALL_CLASSES = ['is-slowing', 'is-halted', 'is-rearing', 'is-back'];
@@ -35,10 +50,10 @@ const ALL_CLASSES = ['is-slowing', 'is-halted', 'is-rearing', 'is-back'];
 interface RiderState {
   x: number;
   mode: Mode;
-  /** Tempo no modo atual (s). */
+  /** Tempo no modo atual (s); negativo enquanto espera a vez de reagir. */
   clock: number;
-  /** Velocidade quando começou a frear (s), para desacelerar até zero. */
-  brakeFrom: number;
+  /** Velocidade na perseguição ou ao começar a frear (unidades/s; negativa = para a esquerda). */
+  speed: number;
 }
 
 /** O pistoleiro que dispara o tiro perdido: o primeiro armado (o da frente). */
@@ -68,7 +83,7 @@ export class HorseRiders {
     x: TRAIN.startX + r.offset,
     mode: 'chase',
     clock: 0,
-    brakeFrom: 0,
+    speed: TRAIN.speed,
   }));
 
   // ---------- tiro perdido ----------
@@ -85,12 +100,14 @@ export class HorseRiders {
   }
 
   /**
-   * O trem saiu pela direita e foi reposicionado à esquerda: quem estava perseguindo segue reto até
+   * O trem saiu pela direita e foi reposicionado à esquerda: quem o acompanhava segue reto até
    * sair da tela, e o tiro perdido fica liberado para a próxima passagem.
    */
   trainWrapped(): void {
     this.shotThisPass = false;
-    this.state.forEach((s, i) => s.mode === 'chase' && this.setMode(i, 'exit'));
+    this.state.forEach((s, i) => {
+      if (s.mode === 'chase' || s.mode === 'trot') this.setMode(i, 'exit');
+    });
   }
 
   /**
@@ -109,6 +126,7 @@ export class HorseRiders {
     target: { x: number; y: number } | null,
   ): boolean {
     const els = this.riderEls();
+    this.watchForTrain(trainX);
     RIDERS.forEach((r, i) => {
       this.moveRider(i, r.offset, t, dt, trainX, view);
       els[i].nativeElement.setAttribute(
@@ -123,6 +141,33 @@ export class HorseRiders {
   // Movimento de cada cavaleiro
   // =====================================================================================
 
+  /** Se o trem vem chegando em quem recua, o bando reage junto (o da esquerda, que o vê primeiro, antes). */
+  private watchForTrain(trainX: number): void {
+    const front = trainX + TRAIN.length;
+    const spotted = this.state.some(
+      (s) => s.mode === 'retreat' && trainX < s.x && s.x - front < REUNION.distance,
+    );
+    if (!spotted) return;
+    this.state.forEach((s, i) => {
+      if (s.mode !== 'retreat') return;
+      s.speed = -GIVE_UP.retreatSpeed;
+      this.setMode(i, 'spot');
+      s.clock = -(RIDERS.length - 1 - i) * REUNION.staggerS;
+    });
+  }
+
+  /** Alvo do cavaleiro: um ponto que oscila ao lado do trem. */
+  private goal(i: number, offset: number, t: number, trainX: number): number {
+    return trainX + offset + Math.sin(t * 0.55 + i * 2.1) * 9;
+  }
+
+  /** Desacelera até parar em `seconds`. Retorna `true` quando parou. */
+  private brake(s: RiderState, dt: number, seconds: number): boolean {
+    const k = clamp(s.clock / seconds, 0, 1);
+    s.x += s.speed * (1 - k) * dt;
+    return k >= 1;
+  }
+
   private moveRider(
     i: number,
     offset: number,
@@ -136,28 +181,24 @@ export class HorseRiders {
 
     switch (s.mode) {
       case 'chase': {
-        // Cavalga rumo a um ponto que oscila ao lado do trem.
-        const goal = trainX + offset + Math.sin(t * 0.55 + i * 2.1) * 9;
-        const gap = goal - s.x;
+        const gap = this.goal(i, offset, t, trainX) - s.x;
         if (gap > GIVE_UP.gap) {
-          s.brakeFrom = TRAIN.speed + RIDER.maxCatchUp;
           this.setMode(i, 'brake');
           break;
         }
-        s.x += (TRAIN.speed + clamp(gap * 0.9, RIDER.maxFallBack, RIDER.maxCatchUp)) * dt;
+        const wanted = TRAIN.speed + clamp(gap * 0.9, RIDER.maxFallBack, RIDER.maxCatchUp);
+        const change = RIDER.acceleration * dt;
+        s.speed += clamp(wanted - s.speed, -change, change);
+        s.x += s.speed * dt;
         break;
       }
       case 'exit':
         s.x += TRAIN.speed * dt;
         if (s.x > view.maxX + GIVE_UP.offscreen) this.setMode(i, 'wait');
         break;
-      case 'brake': {
-        // Desacelera até parar.
-        const k = Math.min(1, s.clock / GIVE_UP.brakeS);
-        s.x += s.brakeFrom * (1 - k) * dt;
-        if (k >= 1) this.setMode(i, 'rear');
+      case 'brake':
+        if (this.brake(s, dt, GIVE_UP.brakeS)) this.setMode(i, 'rear');
         break;
-      }
       case 'rear':
         if (s.clock >= GIVE_UP.rearS) this.setMode(i, 'turn');
         break;
@@ -168,12 +209,29 @@ export class HorseRiders {
         s.x -= GIVE_UP.retreatSpeed * dt;
         if (s.x < view.minX - GIVE_UP.offscreen) this.setMode(i, 'wait');
         break;
+      case 'spot':
+        if (this.brake(s, dt, REUNION.brakeS)) this.setMode(i, 'turnBack');
+        break;
+      case 'turnBack':
+        if (s.clock >= REUNION.turnS) {
+          s.speed = 0;
+          this.setMode(i, 'trot');
+        }
+        break;
+      case 'trot': {
+        // Arranca até o trote e espera o trem passar; daí o galope recomeça da velocidade em que está.
+        s.speed = Math.min(REUNION.trotSpeed, s.speed + RIDER.acceleration * dt);
+        s.x += s.speed * dt;
+        if (this.goal(i, offset, t, trainX) >= s.x) this.setMode(i, 'chase');
+        break;
+      }
       case 'wait': {
         // Só volta quando o lugar dele atrás do trem ainda está fora da tela (logo depois da volta do
         // trem): assim ele entra galopando junto, sem aparecer do nada.
         const slot = trainX + offset - 40;
         if (slot < view.minX - GIVE_UP.offscreen) {
           s.x = slot;
+          s.speed = TRAIN.speed;
           this.setMode(i, 'chase');
         }
         break;

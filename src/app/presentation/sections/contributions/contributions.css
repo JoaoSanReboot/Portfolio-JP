@@ -1,0 +1,115 @@
+/*
+ * Capítulo "Contribuições": a noite. A paleta noturna vem de .fr-night (styles/colors-and-fonts.css), então as
+ * mesmas variáveis (--c-paper, --c-ink...) viram céu e estrelas. Cada peça tem o seu CSS em parts/*.
+ */
+
+/*
+ * O horizonte fecha a seção, sem respiro embaixo. --night (0 a 1, de contributions.ts) é o anoitecer: enquanto
+ * a seção entra na tela, o fundo sai do entardecer (ferrugem, mais forte embaixo, perto do horizonte) para a
+ * noite, junto com o pôr do sol da página principal, e a lua nasce.
+ */
+.fr-chapter.fr-contrib {
+  --pad-end: 0px;
+  --night: 0;
+  --dusk: calc(1 - var(--night));
+  --rise-from: 180px; /* de quanto abaixo a lua nasce */
+  background: linear-gradient(
+    color-mix(in oklab, var(--c-rust) calc(var(--dusk) * 35%), var(--c-paper)),
+    color-mix(in oklab, var(--c-rust) calc(var(--dusk) * 65%), var(--c-paper))
+  );
+}
+
+/* ---------- Abertura: título e texto à esquerda, lua à direita ---------- */
+
+.fr-contrib-opening {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 48px;
+  margin-top: 56px;
+}
+.fr-contrib-opening .title {
+  margin: 0;
+  font: 900 120px/0.84 var(--f-poster);
+  text-transform: uppercase;
+  letter-spacing: -1px;
+}
+.fr-contrib-opening .text {
+  max-width: 600px;
+  margin: 28px 0 0;
+  font: 500 18px/29px var(--f-sans);
+  color: var(--c-muted);
+}
+/* A lua nasce: sobe de baixo e acende enquanto anoitece */
+.fr-contrib-opening .moon {
+  flex: none;
+  width: 120px;
+  margin: 8px 40px 0 0;
+  translate: 0 calc(var(--dusk) * var(--rise-from));
+  opacity: var(--night);
+}
+.fr-contrib-opening .disc {
+  fill: var(--c-ink);
+}
+
+/* ---------- Total do ano ---------- */
+
+.fr-contrib-total {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 36px 0 0;
+}
+/* Cada número novo sobe um pouco e aparece (--tick vai de 1 a 0, contributions.ts → sweep) */
+.fr-contrib-total .count {
+  --tick: 0;
+
+  display: inline-block;
+  font: 900 104px/0.9 var(--f-poster);
+  color: var(--c-ochre);
+  font-variant-numeric: tabular-nums;
+  translate: 0 calc(var(--tick) * 0.18em);
+  opacity: calc(1 - var(--tick) * 0.75);
+}
+.fr-contrib-total .fr-k {
+  color: var(--c-muted);
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 760px) {
+  /* A lua fica acima do título: sobe pouco, para não passar por cima dele */
+  .fr-chapter.fr-contrib {
+    --rise-from: 40px;
+  }
+  /* A lua sobe para cima do título, que fica com a largura toda */
+  .fr-contrib-opening {
+    flex-direction: column-reverse;
+    gap: 24px;
+    margin-top: 40px;
+  }
+  .fr-contrib-opening .title {
+    font-size: min(72px, 13vw);
+  }
+  .fr-contrib-opening .text {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .fr-contrib-opening .moon {
+    align-self: flex-end;
+    width: 64px;
+    margin: 0;
+  }
+  .fr-contrib-total .count {
+    font-size: 80px;
+  }
+}
+
+/* ---------- Movimento reduzido: já é noite, com a lua no lugar ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-chapter.fr-contrib {
+    --night: 1;
+  }
+}

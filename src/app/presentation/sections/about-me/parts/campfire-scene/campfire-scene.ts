@@ -8,7 +8,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { AboutMeContent } from '@domain/entities/about-me';
-import { GLASS, KETTLE, POUR, Point, pourOffset, spoutAt } from './campfire-scene.scene';
+import { FIRE, GLASS, KETTLE, POUR, Point, pourOffset, spoutAt } from './campfire-scene.scene';
 
 /**
  * O que a chaleira está fazendo:
@@ -19,8 +19,17 @@ import { GLASS, KETTLE, POUR, Point, pourOffset, spoutAt } from './campfire-scen
 type Mode = 'hung' | 'held' | 'serving';
 
 /**
- * Noite de fogueira: um círculo de céu noturno apoiado no chão, com o fogo aceso, a chaleira no tripé,
- * dois copos no toco e um tronco para sentar. Embaixo, a legenda.
+ * Como está o fogo (quem decide é a seção):
+ * - `out`: apagado, só a lenha, sem chama, faísca nem clarão.
+ * - `catching`: pegando, no tempo da seção (`--kindle-s`): a brasa da faísca vira chama e o clarão sobe.
+ * - `lit`: aceso desde o começo (movimento reduzido).
+ */
+export type CampfireFire = 'out' | 'catching' | 'lit';
+
+/**
+ * Noite de fogueira: um círculo de céu noturno apoiado no chão, com o fogo, a chaleira no tripé, dois copos no
+ * toco e um tronco para sentar. Embaixo, a legenda. O fogo começa apagado e pega quando a seção manda (`fire`);
+ * `firePoint()` diz à seção onde ele fica na tela.
  *
  * Easter egg: arrastar a chaleira até um copo serve o café (ela inclina e o copo enche). Clicar, ou
  * Enter/Espaço com ela focada, serve o próximo copo vazio.
@@ -28,7 +37,7 @@ type Mode = 'hung' | 'held' | 'serving';
  * O fogo é CSS. A chaleira não tem loop próprio: a seção chama `step()` a cada frame. Com movimento
  * reduzido não há loop, e servir enche o copo na hora.
  *
- * Uso: `<app-campfire-scene [content]="content.ilustracao" [reducedMotion]="reducedMotion" />`
+ * Uso: `<app-campfire-scene [content]="content.ilustracao" [fire]="fire()" [reducedMotion]="reducedMotion" />`
  */
 @Component({
   selector: 'app-campfire-scene',
@@ -36,10 +45,15 @@ type Mode = 'hung' | 'held' | 'serving';
   styleUrl: './campfire-scene.css',
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'fr-about-campfire' },
+  host: {
+    class: 'fr-about-campfire',
+    '[class.is-out]': "fire() === 'out'",
+    '[class.is-catching]': "fire() === 'catching'",
+  },
 })
 export class CampfireScene {
   readonly content = input.required<AboutMeContent['ilustracao']>();
+  readonly fire = input<CampfireFire>('lit');
   readonly reducedMotion = input(false);
 
   // ---------- dados e elementos ----------
@@ -70,6 +84,12 @@ export class CampfireScene {
   private servingGlass = 0;
   /** Café em cada copo, de 0 a 1. */
   private readonly levels: number[] = GLASS.xs.map(() => 0);
+
+  /** Onde a lenha se cruza, na tela (px da janela): o ponto em que a faísca cai e de onde a luz se abre. */
+  firePoint(): DOMPoint {
+    const svg = this.svg().nativeElement;
+    return new DOMPoint(FIRE.x, FIRE.y).matrixTransform(svg.getScreenCTM() ?? undefined);
+  }
 
   // =====================================================================================
   // Loop (chamado pela seção)

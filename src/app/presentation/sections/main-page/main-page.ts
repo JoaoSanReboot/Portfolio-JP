@@ -13,7 +13,17 @@ import { PortfolioRepository } from '@domain/repositories/portfolio.repository';
 import { LoadingScreen } from '@presentation/shared/loading-screen/loading-screen';
 import { PaperTexture } from '@presentation/shared/paper-texture/paper-texture';
 import { NavigationMenu } from '@presentation/shared/navigation-menu/navigation-menu';
-import { FONT_TIMEOUT_MS, MOBILE, SETTLE_MS, STAGE, StageView } from './main-page.scene';
+import { followScroll } from '@presentation/shared/follow-scroll/follow-scroll';
+import {
+  FONT_TIMEOUT_MS,
+  MOBILE,
+  SETTLE_MS,
+  STAGE,
+  SUNSET,
+  StageView,
+  clamp,
+  sunsetStage,
+} from './main-page.scene';
 import { SunAndMountains } from './parts/sun-and-mountains/sun-and-mountains';
 import { ActionButtons } from './parts/action-buttons/action-buttons';
 import { GroundAndCactus } from './parts/ground-and-cactus/ground-and-cactus';
@@ -32,8 +42,9 @@ import { Train } from './parts/train/train';
  * - `layout()` escala o palco para a tela (ver CLAUDE.md, seção Layout) e calcula o trecho visível.
  * - `enter()` dispara a entrada (o CSS faz a coreografia).
  * - `tick()` é o único `requestAnimationFrame`: a cada frame manda o trem, os pistoleiros e a paralaxe
- *   darem um passo. Isso não passa por signals de propósito: são dezenas de atualizações por segundo
- *   escritas direto no DOM, que não afetam o template.
+ *   darem um passo, e põe o sol conforme a página rola (ponte para a noite do capítulo seguinte). Isso não passa por
+ *   signals de propósito: são dezenas de atualizações por segundo escritas direto no DOM, que não afetam o
+ *   template.
  * - Com `prefers-reduced-motion`, a entrada e todo o movimento ficam desligados.
  */
 @Component({
@@ -95,6 +106,8 @@ export class MainPage {
   private pointer = { x: 0, y: 0 };
   /** O mesmo valor, suavizado (segue o mouse com atraso). */
   private parallax = { x: 0, y: 0 };
+  /** Pôr do sol aplicado por último (0 a 1): segue a rolagem com atraso e só escreve no DOM quando muda. */
+  private sunset = 0;
   private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -204,6 +217,22 @@ export class MainPage {
       this.nameAndRole().hitLetter();
 
     this.moveParallax(dt);
+    this.moveSunset(dt);
+  }
+
+  /**
+   * Pôr do sol: o alvo é quanto a página principal já saiu da tela por cima. O valor aplicado desliza até ele
+   * (`followScroll`); o sol desce por `setSunset()` e o céu e as cores seguem `--dusk` e `--night` no CSS.
+   */
+  private moveSunset(dt: number): void {
+    const page = this.page().nativeElement;
+    const rect = page.getBoundingClientRect();
+    const sunset = followScroll(this.sunset, clamp(-rect.top / rect.height, 0, 1), dt);
+    if (sunset === this.sunset) return;
+    this.sunset = sunset;
+    page.style.setProperty('--dusk', sunsetStage(sunset, SUNSET.dusk).toFixed(4));
+    page.style.setProperty('--night', sunsetStage(sunset, SUNSET.night).toFixed(4));
+    this.sunAndMountains().setSunset(sunsetStage(sunset, SUNSET.sun));
   }
 
   /**

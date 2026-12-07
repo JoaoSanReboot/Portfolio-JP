@@ -1,0 +1,163 @@
+/*
+ * Escuro e luz da fogueira (app-firelight). Cobre a seção por cima do conteúdo. --fr-about-light é o raio da luz
+ * em volta do fogo (--fire-x, --fire-y, postos pela seção): dentro dele a banda aparece, na borda fica a luz
+ * quente (ocre, depois ferrugem) e fora dele, o escuro. Tudo acontece em --kindle-s (da seção), com as mesmas
+ * frações do fogo da cena (campfire-scene.css):
+ *   0–36%   a faísca cai na lenha;
+ *   36–46%  a brasa acende e clareia só a lenha;
+ *   46–60%  o fogo pega, em sobressaltos;
+ *   60–100% a luz se abre até clarear a banda, e o que sobrar de escuro some.
+ */
+
+/* Registrado para poder ser animado (o raio entra no degradê da máscara) */
+@property --fr-about-light {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.fr-chapter > .fr-about-firelight {
+  --r: var(--fr-about-light);
+  --edge: calc(28px + var(--r) * 0.16); /* largura da borda quente; cresce com a luz */
+
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.fr-about-firelight.is-kindling {
+  animation: fr-about-light var(--kindle-s) linear both;
+}
+
+/* ---------- Escuro: o chão da noite, opaco no alto (emenda com as Contribuições) e um pouco vazado abaixo ---------- */
+
+.fr-about-firelight .dark {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--c-ground),
+    color-mix(in oklab, var(--c-ground) 93%, transparent) 40%
+  );
+  mask-image: radial-gradient(
+    circle at var(--fire-x) var(--fire-y),
+    transparent calc(var(--r) - var(--edge)),
+    #000 var(--r)
+  );
+}
+
+/* ---------- Borda quente da luz ---------- */
+
+.fr-about-firelight .rim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at var(--fire-x) var(--fire-y),
+    transparent calc(var(--r) - var(--edge)),
+    color-mix(in oklab, var(--c-ochre) 40%, transparent) calc(var(--r) - var(--edge) * 0.6),
+    color-mix(in oklab, var(--c-rust) 30%, transparent) calc(var(--r) - var(--edge) * 0.25),
+    transparent var(--r)
+  );
+}
+
+/* ---------- Faísca: desce balançando até a lenha, brilha ao cair e vira brasa ---------- */
+
+.fr-about-firelight .spark {
+  position: absolute;
+  left: var(--fire-x);
+  top: var(--fire-y);
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--c-ochre);
+  box-shadow: 0 0 8px 3px color-mix(in oklab, var(--c-ochre) 70%, transparent);
+  opacity: 0;
+}
+.fr-about-firelight.is-kindling .spark {
+  animation: fr-about-spark var(--kindle-s) ease-in-out both;
+}
+
+@keyframes fr-about-spark {
+  0% {
+    translate: 70px -360px;
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  10% {
+    translate: 30px -290px;
+  }
+  18% {
+    translate: 64px -200px;
+    opacity: 0.7;
+  }
+  26% {
+    translate: 16px -110px;
+    opacity: 1;
+  }
+  32% {
+    translate: 34px -40px;
+  }
+  36% {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  39% {
+    scale: 2.4;
+  }
+  46% {
+    scale: 1.2;
+    opacity: 1;
+  }
+  52%,
+  100% {
+    translate: 0 0;
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+/* O raio da luz: nada, a brasa, o fogo pegando e a luz tomando a banda; no fim, o resto do escuro some */
+@keyframes fr-about-light {
+  0%,
+  36% {
+    --fr-about-light: 0px;
+  }
+  39% {
+    --fr-about-light: 46px;
+  }
+  43% {
+    --fr-about-light: 34px;
+  }
+  46% {
+    --fr-about-light: 40px;
+  }
+  51% {
+    --fr-about-light: 96px;
+  }
+  55% {
+    --fr-about-light: 78px;
+  }
+  60% {
+    --fr-about-light: 120px;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    --fr-about-light: 170vmax;
+    opacity: 0;
+  }
+}
+
+/* ---------- Movimento reduzido: sem escuro (a banda já nasce clara) ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-chapter > .fr-about-firelight {
+    display: none;
+  }
+}

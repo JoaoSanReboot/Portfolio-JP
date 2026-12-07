@@ -12,7 +12,7 @@ import {
  * Quebra o nome em linhas (uma por palavra) com o índice global de cada letra, usado no atraso da entrada.
  * A última letra do nome (o "O" de Pedro) recebe `hat: true` e ganha o chapéu de cowboy.
  */
-export function buildNameLines(name: string) {
+function buildNameLines(name: string) {
   let i = 0;
   const words = name.trim().split(/\s+/);
   const total = words.join('').length;
@@ -20,7 +20,7 @@ export function buildNameLines(name: string) {
 }
 
 /** Separa o cargo em volta do último "L" (o de FullStack), que é o alvo do tiro perdido. */
-export function splitRole(role: string) {
+function splitRole(role: string) {
   const i = role.toUpperCase().lastIndexOf('L');
   if (i < 0) return { before: role, letter: '', after: '' };
   return { before: role.slice(0, i), letter: role[i], after: role.slice(i + 1) };
